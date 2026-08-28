@@ -6,7 +6,7 @@ name: Cited Web Research Miner
 description: >
   Evidence-aware web research and text generation. Returns an answer, transparent
   source URLs, source-count confidence, and an optional EIP-191 signature.
-base_url: https://legwarmer-yearbook-symphonic.ngrok-free.dev
+base_url: https://venue-babies-latter-skill.trycloudflare.com
 
 docs:
   repository: https://github.com/Weerakorn-Leartsirisorn/telegraph-miner-node
