@@ -1,0 +1,52 @@
+version: "1"
+kind: miner
+id: 121262
+slug: telegraph-cited-web-research
+name: Cited Web Research Miner
+description: >
+  Evidence-aware web research and text generation. Returns an answer, transparent
+  source URLs, source-count confidence, and an optional EIP-191 signature.
+base_url: https://legwarmer-yearbook-symphonic.ngrok-free.dev
+
+docs:
+  repository: https://github.com/Weerakorn-Leartsirisorn/telegraph-miner-node
+
+endpoints:
+  - path: /generate
+    external_path: /generate
+    method: POST
+    description: Generate a concise, source-backed answer from a prompt.
+
+semantics:
+  signal_mapping:
+    confidence_field: confidence
+    reason_field: ai_response
+  supported_intents:
+    - TEXT_GENERATION
+    - LANGUAGE_GENERATION
+    - WEB_SEARCH
+    - RESEARCH_SYNTHESIS
+
+on_chain:
+  transform: direct
+  fields:
+    strings:
+      - index: 0
+        name: ai_response
+        source_path: ai_response
+      - index: 1
+        name: signature
+        source_path: signature
+      - index: 2
+        name: miner_address
+        source_path: miner_address
+    integers:
+      - index: 0
+        name: confidence_x10000
+        source_path: confidence
+        multiplier: 10000
+  request:
+    - endpoint: /generate
+      method: POST
+      body:
+        prompt: { source: strings.0 }
