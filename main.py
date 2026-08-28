@@ -24,7 +24,7 @@ MINER_ADDRESS = (
     Account.from_key(PRIVATE_KEY).address if PRIVATE_KEY else os.getenv("MINER_ADDRESS", "")
 )
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3:14b")
 OLLAMA_TIMEOUT_SECONDS = float(os.getenv("OLLAMA_TIMEOUT_SECONDS", "45"))
 MAX_SOURCES = int(os.getenv("MAX_SOURCES", "5"))
 
