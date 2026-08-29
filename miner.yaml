@@ -2,11 +2,13 @@ version: "1"
 kind: miner
 id: 999
 slug: weerakorn-miner
-name: Weerakorn's Miner
-description: >
-  Evidence-aware web research and text generation. Returns an answer, transparent
-  source URLs, source-count confidence, and an optional EIP-191 signature.
+protocol: generic
+name: Weerakorn's Web Research Miner
+description: Evidence-aware web research and grounded text generation.
 base_url: https://legwarmer-yearbook-symphonic.ngrok-free.dev
+
+auth:
+  type: none
 
 docs:
   repository: https://github.com/Weerakorn-Leartsirisorn/telegraph-miner-node
@@ -16,10 +18,14 @@ endpoints:
     external_path: /generate
     method: POST
     description: Generate a concise, source-backed answer from a prompt.
-    intents:
-      - TEXT_GENERATION
-      - LANGUAGE_GENERATION
-      - WEB_SEARCH
+    intents: [TEXT_GENERATION, LANGUAGE_GENERATION, WEB_SEARCH, RESEARCH_SYNTHESIS]
+    params:
+      body:
+        required:
+          - name: prompt
+            type: string
+            intents: ["*"]
+            description: The question or task to answer.
 
 semantics:
   signal_mapping:
@@ -53,4 +59,4 @@ on_chain:
     - endpoint: /generate
       method: POST
       body:
-        input: { source: strings.0 }
+        prompt: { source: strings.0 }
