@@ -16,6 +16,11 @@ endpoints:
     external_path: /generate
     method: POST
     description: Generate a concise, source-backed answer from a prompt.
+    intents:
+      - TEXT_GENERATION
+      - LANGUAGE_GENERATION
+      - WEB_SEARCH
+      - RESEARCH_SYNTHESIS
 
 semantics:
   signal_mapping:
