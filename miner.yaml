@@ -1,8 +1,8 @@
 version: "1"
 kind: miner
-id: 777
-slug: telegraph-cited-web-research
-name: Cited Web Research Miner
+id: 999
+slug: weerakorn-miner
+name: Weerakorn's Miner
 description: >
   Evidence-aware web research and text generation. Returns an answer, transparent
   source URLs, source-count confidence, and an optional EIP-191 signature.
@@ -20,7 +20,6 @@ endpoints:
       - TEXT_GENERATION
       - LANGUAGE_GENERATION
       - WEB_SEARCH
-      - RESEARCH_SYNTHESIS
 
 semantics:
   signal_mapping:
@@ -54,4 +53,4 @@ on_chain:
     - endpoint: /generate
       method: POST
       body:
-        prompt: { source: strings.0 }
+        input: { source: strings.0 }
