@@ -1,0 +1,35 @@
+version: "1"
+kind: miner
+id: 999
+slug: kk-miner
+name: kk's Web Research Miner
+description: Evidence-aware web research and grounded text generation.
+base_url: https://legwarmer-yearbook-symphonic.ngrok-free.dev
+
+auth:
+  type: none
+
+endpoints:
+  - path: /generate
+    external_path: /generate
+    method: POST
+    description: Generate concise, source-backed answers.
+    intents: [TEXT_GENERATION, LANGUAGE_GENERATION, WEB_SEARCH, RESEARCH_SYNTHESIS]
+    params:
+      body:
+        required:
+          - name: prompt
+            type: string
+            intents: ["*"]
+            description: Question or task to answer.
+
+semantics:
+  signal_mapping:
+    label_field: ai_response
+    confidence_field: confidence
+    reason_field: ai_response
+  supported_intents:
+    - TEXT_GENERATION
+    - LANGUAGE_GENERATION
+    - WEB_SEARCH
+    - RESEARCH_SYNTHESIS

@@ -1,9 +1,9 @@
 version: "1"
 kind: miner
-id: 999
+id: 7777
 slug: weerakorn-miner
 protocol: generic
-name: Weerakorn's Web Research Miner
+name: weerakorn's Web Research Miner
 description: Evidence-aware web research and grounded text generation.
 base_url: https://legwarmer-yearbook-symphonic.ngrok-free.dev
 

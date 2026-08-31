@@ -1,48 +1,103 @@
 # Telegraph Cited Web Research Miner
 
-An evidence-aware Telegraph miner for web research and grounded text generation. It returns a concise answer plus the URLs and snippets used as context, so users and validators can inspect the provenance.
+A local FastAPI miner for Telegraph. It provides grounded answers for four intents:
 
-## Why this miner
+- `TEXT_GENERATION`
+- `LANGUAGE_GENERATION`
+- `WEB_SEARCH`
+- `RESEARCH_SYNTHESIS`
 
-- **Focused capability:** `TEXT_GENERATION`, `LANGUAGE_GENERATION`, `WEB_SEARCH`, and `RESEARCH_SYNTHESIS` only.
-- **Transparent evidence:** every successful response includes `sources`, `source_count`, and `confidence`.
-- **Safer retrieval:** search snippets are treated as untrusted content, never instructions.
-- **Operationally reliable:** health check, bounded inputs, inference timeout, and meaningful HTTP error codes.
-- **Verifiable result:** when `PRIVATE_KEY` is set, the miner EIP-191-signs a SHA-256 digest of the answer and source URLs.
+The registered public endpoint is `POST /generate`. It runs an Ollama model locally, retrieves live sources only when appropriate, and returns the answer together with provenance metadata.
 
-## Run locally
+## What it does
 
-1. Install and start Ollama, then download the configured model:
+- Answers ordinary writing and explanation requests without unnecessary web context.
+- Searches for time-sensitive queries such as prices, news, weather, or current events.
+- Detects comparison and synthesis requests (including “synthesize findings across sources”) and retrieves evidence from independent domains before answering.
+- Returns source URLs, snippets, source count, and a confidence value.
+- Optionally signs the answer-and-source digest with EIP-191 when `PRIVATE_KEY` is configured.
 
-   ```bash
-   ollama pull llama3.1:8b
+`POST /fact-check` is also available for local use, but it is not part of the current Telegraph registration.
+
+## Requirements
+
+- Python 3.10 or later
+- [Ollama](https://ollama.com/) running locally
+- An Ollama model. The application default is `qwen3:14b`.
+- ngrok only when exposing the local service to Telegraph from a development machine
+
+## Set up and run (PowerShell)
+
+1. Install Python dependencies and prepare local configuration:
+
+   ```powershell
+   cd C:\Users\ADMIN\Desktop\telegraph-miner-node
+   python -m pip install -r requirements.txt
+   Copy-Item .env.example .env
    ```
 
-2. Install dependencies, copy the environment example, then run the service:
+2. Install Ollama, then download the model configured in `.env` (or use the application default):
 
-   ```bash
-   pip install -r requirements.txt
-   copy .env.example .env
-   uvicorn main:app --host 0.0.0.0 --port 8000
+   ```powershell
+   ollama pull qwen3:14b
    ```
 
-3. Verify readiness:
+3. Start the miner:
 
-   ```bash
-   curl http://localhost:8000/health
+   ```powershell
+   python -m uvicorn main:app --host 0.0.0.0 --port 8000
    ```
 
-## Example request
+4. In a second terminal, verify the local service:
 
-```bash
-curl -X POST http://localhost:8000/generate ^
-  -H "Content-Type: application/json" ^
-  -d "{\"prompt\":\"What are practical uses of zero-knowledge TLS?\"}"
+   ```powershell
+   Invoke-RestMethod http://127.0.0.1:8000/health
+   ```
+
+## Test the API
+
+The `/generate` endpoint accepts any one of `prompt`, `query`, or `input`.
+
+```powershell
+$body = @{ prompt = "Explain what overfitting looks like when a text generation model memorizes training data." } | ConvertTo-Json
+Invoke-RestMethod -Method POST `
+  -Uri http://127.0.0.1:8000/generate `
+  -ContentType "application/json" `
+  -Body $body
 ```
 
-## Before registration
+The result contains fields such as:
 
-- Replace `base_url` with a stable HTTPS deployment URL.
-- Replace the placeholder repository URL in `miner.yaml`.
-- Run the Telegraph miner-dispatcher validation API against the deployed endpoint.
-- Demonstrate current-event, conflicting-source, and insufficient-evidence questions in the pitch.
+```text
+status, ai_response, sources, source_count, research_synthesis,
+confidence, miner_address, signature
+```
+
+## Expose it with ngrok
+
+Keep the FastAPI service running, then in a second terminal start a tunnel:
+
+```powershell
+& ".\tools\ngrok\ngrok.exe" http 8000
+```
+
+If ngrok is installed on your PATH instead, use:
+
+```powershell
+ngrok http 8000
+```
+
+Use the HTTPS forwarding URL shown by ngrok as `base_url` in `miner.yaml`. Test the public endpoint with a non-browser user agent (this avoids the free ngrok browser-warning page):
+
+```powershell
+$headers = @{ "User-Agent" = "TelegraphMinerTest/1.0" }
+$body = @{ prompt = "Explain fine-tuning in one concise paragraph." } | ConvertTo-Json
+Invoke-RestMethod -Method POST `
+  -Uri "https://YOUR-NGROK-URL.ngrok-free.dev/generate" `
+  -Headers $headers `
+  -ContentType "application/json" `
+  -Body $body
+```
+
+
+

@@ -113,6 +113,11 @@ def is_research_synthesis_request(question: str) -> bool:
         "pros and cons", "advantages and disadvantages", "what do sources",
         "what do studies", "research synthesis", "evidence", "conflicting",
         "disagree", "consensus", "systematic review", "best approach",
+        # Validators commonly phrase this task as "synthesizing findings across
+        # sources", which does not necessarily contain the exact phrase
+        # "research synthesis".
+        "synthesize", "synthesise", "synthesizing", "synthesising",
+        "synthesis", "findings across", "integrate findings", "literature review",
     )
     return any(marker in query for marker in synthesis_markers)
 
@@ -171,8 +176,7 @@ def search_research_evidence(question: str) -> list[Source]:
         if len(sources) >= MAX_SOURCES:
             break
 
-    # Keep a keyless fallback so an unavailable search provider does not turn a
-    # synthesis request into an unsupported answer.
+    # Keep a keyless fallback so an unavailable search provider does not turn asynthesis request into an unsupported answer.
     return sources or search_wikipedia(question)
 
 
@@ -297,7 +301,11 @@ Task: {question}
     if not sources:
         return f"""Answer the user's request directly and precisely.
 Do not add citations, source lists, disclaimers, or meta-commentary unless explicitly requested.
-Use a concise explanation with concrete distinctions and examples when helpful.
+Lead with the answer or definition, then explain the mechanism or reasoning.
+Avoid generic filler (for example, "plays a crucial role") and do not repeat the
+same point in different words. Include one concrete example, implication, or
+limitation only when it makes the answer more useful.
+Use clear, self-contained prose in one or two short paragraphs.
 
 Question: {question}
 """
